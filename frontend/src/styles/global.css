@@ -232,28 +232,8 @@ a.button {
   box-shadow: var(--shadow-soft);
 }
 
-.status-card h3,
 .hero-card h2 {
   margin-bottom: 0.65rem;
-}
-
-.spotlight-card {
-  display: grid;
-  gap: 1rem;
-}
-
-.spotlight-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.spotlight-grid {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .hero-card {
@@ -488,6 +468,7 @@ a.button {
 .quiz-option {
   display: flex;
   align-items: flex-start;
+  justify-content: space-between;
   gap: 0.75rem;
   padding: 0.8rem 0.9rem;
   border-radius: var(--radius-md);
@@ -497,6 +478,26 @@ a.button {
 
 .quiz-option input {
   margin-top: 0.2rem;
+}
+
+.quiz-option-static {
+  cursor: default;
+}
+
+.quiz-option.is-correct {
+  border-color: rgba(5, 150, 105, 0.26);
+  background: rgba(236, 253, 245, 0.9);
+}
+
+.quiz-option.is-incorrect {
+  border-color: rgba(220, 38, 38, 0.18);
+  background: rgba(254, 242, 242, 0.9);
+}
+
+.option-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .plan-line {
@@ -523,14 +524,56 @@ a.button {
   font-weight: 600;
 }
 
+.attempt-list-scroll {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 0.35rem;
+}
+
+.attempt-card {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  appearance: none;
+}
+
+.attempt-card.is-selected {
+  border-color: rgba(124, 58, 237, 0.28);
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12);
+}
+
+.attempt-question-header {
+  align-items: flex-start;
+}
+
+.result-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.result-badge.is-correct {
+  background: rgba(209, 250, 229, 0.95);
+  color: #047857;
+}
+
+.result-badge.is-incorrect {
+  background: rgba(254, 226, 226, 0.95);
+  color: #b91c1c;
+}
+
 @media (max-width: 1100px) {
   .page-header,
   .hero-card,
   .stats-grid,
   .feature-grid,
   .content-grid.two-column,
-  .search-form,
-  .spotlight-grid {
+  .search-form {
     grid-template-columns: 1fr;
   }
 }

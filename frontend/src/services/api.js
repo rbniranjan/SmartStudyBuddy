@@ -148,6 +148,10 @@ export async function getQuizHistory() {
   return apiRequest("/quiz/history");
 }
 
+export async function getQuizAttemptDetail(attemptId) {
+  return apiRequest(`/quiz/attempts/${attemptId}`);
+}
+
 export async function getProgress() {
   return apiRequest("/progress");
 }

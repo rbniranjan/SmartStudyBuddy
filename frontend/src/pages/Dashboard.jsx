@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import FeatureCard from "../components/FeatureCard";
 import StatCard from "../components/StatCard";
 import {
-  getHealthStatus,
   getLatestStudyPlan,
   getMaterials,
   getProgress,
@@ -39,8 +38,6 @@ const featureCards = [
 ];
 
 export default function Dashboard() {
-  const [apiStatus, setApiStatus] = useState("Checking backend...");
-  const [summaryNote, setSummaryNote] = useState("Loading dashboard summary...");
   const [stats, setStats] = useState([
     { label: "Materials Uploaded", value: "00", detail: "Uploaded PDFs and TXT files available for review." },
     { label: "Quizzes Attempted", value: "00", detail: "Quiz submissions will appear here once completed." },
@@ -53,8 +50,7 @@ export default function Dashboard() {
 
     async function loadDashboard() {
       try {
-        const [healthResponse, materialsResponse, progressResponse, latestPlanResponse] = await Promise.all([
-          getHealthStatus(),
+        const [materialsResponse, progressResponse, latestPlanResponse] = await Promise.all([
           getMaterials(),
           getProgress(),
           getLatestStudyPlan().catch((error) => {
@@ -69,9 +65,6 @@ export default function Dashboard() {
           return;
         }
 
-        const appName = healthResponse.app_name || healthResponse.service || "Backend";
-        setApiStatus(`${appName} is ${healthResponse.status}`);
-        setSummaryNote("Live summary loaded from materials, progress, and study plan APIs.");
         setStats([
           {
             label: "Materials Uploaded",
@@ -104,8 +97,28 @@ export default function Dashboard() {
           return;
         }
 
-        setApiStatus("Backend unavailable. Start FastAPI on port 8011.");
-        setSummaryNote("Live summary could not load. Safe placeholders are shown for the demo.");
+        setStats([
+          {
+            label: "Materials Uploaded",
+            value: "00",
+            detail: "Live material data is unavailable. Start the backend to refresh this summary.",
+          },
+          {
+            label: "Quizzes Attempted",
+            value: "00",
+            detail: "Quiz history will appear here once the dashboard can reach the API.",
+          },
+          {
+            label: "Average Score",
+            value: "--",
+            detail: "Average score updates after submitted attempts.",
+          },
+          {
+            label: "Latest Study Plan",
+            value: "Not yet",
+            detail: "Generate a plan to surface the latest revision indicator.",
+          },
+        ]);
       }
     }
 
@@ -127,11 +140,6 @@ export default function Dashboard() {
             moving without searching across multiple pages.
           </p>
         </div>
-        <div className="card status-card">
-          <p className="card-label">Backend Status</p>
-          <h3>{apiStatus}</h3>
-          <p className="card-detail">{summaryNote}</p>
-        </div>
       </div>
 
       <section className="hero-card card">
@@ -150,30 +158,6 @@ export default function Dashboard() {
           <Link className="button button-secondary" to="/ask">
             Open Ask & Explain
           </Link>
-        </div>
-      </section>
-
-      <section className="card spotlight-card">
-        <div className="spotlight-header">
-          <div>
-            <p className="card-label">Demo Shortcuts</p>
-            <h3>Recommended presentation flow</h3>
-          </div>
-          <span className="meta-pill">Demo Ready</span>
-        </div>
-        <div className="spotlight-grid">
-          <article className="mini-card">
-            <h4>1. Start With Materials</h4>
-            <p>Upload the sample note file or your own TXT/PDF, then open the detail preview.</p>
-          </article>
-          <article className="mini-card">
-            <h4>2. Show AI Support</h4>
-            <p>Ask a direct question, then generate and submit a short quiz to show progress data.</p>
-          </article>
-          <article className="mini-card">
-            <h4>3. End With Planning</h4>
-            <p>Use the same material and progress summary to create a 5 to 7 day study plan.</p>
-          </article>
         </div>
       </section>
 

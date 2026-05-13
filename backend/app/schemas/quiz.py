@@ -78,6 +78,31 @@ class QuizHistoryResponse(BaseModel):
     attempts: list[QuizAttemptResponse]
 
 
+class QuizAttemptQuestionDetailResponse(BaseModel):
+    question_id: int
+    question_text: str
+    option_a: str
+    option_b: str
+    option_c: str
+    option_d: str
+    selected_option: str
+    correct_option: str
+    is_correct: bool
+    explanation: str | None = None
+
+
+class QuizAttemptDetailResponse(BaseModel):
+    attempt_id: int
+    quiz_id: int
+    material_title: str
+    difficulty: str | None = None
+    score: int
+    total_questions: int
+    percentage: float
+    created_at: datetime
+    questions: list[QuizAttemptQuestionDetailResponse]
+
+
 class ProgressResponse(BaseModel):
     total_quizzes_attempted: int
     average_score_percentage: float

@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.schemas.quiz import (
+    QuizAttemptDetailResponse,
     QuizGenerateRequest,
     QuizHistoryResponse,
     QuizResponse,
@@ -10,7 +11,13 @@ from app.schemas.quiz import (
     QuizSubmitResponse,
 )
 from app.services.auth_service import get_current_user
-from app.services.quiz_service import generate_quiz, get_quiz, get_quiz_history, submit_quiz
+from app.services.quiz_service import (
+    generate_quiz,
+    get_quiz,
+    get_quiz_attempt_detail,
+    get_quiz_history,
+    submit_quiz,
+)
 
 
 router = APIRouter(prefix="/quiz", tags=["quiz"])
@@ -54,6 +61,16 @@ def quiz_history_endpoint(
 ) -> QuizHistoryResponse:
     attempts = get_quiz_history(db=db, current_user=current_user)
     return QuizHistoryResponse(attempts=attempts)
+
+
+@router.get("/attempts/{attempt_id}", response_model=QuizAttemptDetailResponse)
+def quiz_attempt_detail_endpoint(
+    attempt_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+) -> QuizAttemptDetailResponse:
+    attempt = get_quiz_attempt_detail(db=db, attempt_id=attempt_id, current_user=current_user)
+    return QuizAttemptDetailResponse.model_validate(attempt)
 
 
 @router.get("/{quiz_id}", response_model=QuizResponse)

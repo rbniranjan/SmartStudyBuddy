@@ -224,6 +224,61 @@ def get_quiz_history(*, db: Session, current_user: User | None = None, limit: in
     return [_serialize_attempt(attempt) for attempt in attempts]
 
 
+def get_quiz_attempt_detail(*, db: Session, attempt_id: int, current_user: User | None = None) -> dict:
+    statement = (
+        select(QuizAttempt)
+        .options(
+            selectinload(QuizAttempt.quiz)
+            .selectinload(Quiz.questions),
+            selectinload(QuizAttempt.quiz)
+            .selectinload(Quiz.material),
+            selectinload(QuizAttempt.answers)
+            .selectinload(QuizAttemptAnswer.question),
+        )
+        .where(QuizAttempt.id == attempt_id)
+    )
+
+    if current_user is not None:
+        statement = statement.where(QuizAttempt.user_id == current_user.id)
+
+    attempt = db.execute(statement).scalars().first()
+
+    if attempt is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quiz attempt not found.")
+
+    answer_map = {answer.question_id: answer for answer in attempt.answers}
+    questions: list[dict] = []
+
+    for question in attempt.quiz.questions:
+        answer = answer_map.get(question.id)
+        questions.append(
+            {
+                "question_id": question.id,
+                "question_text": question.question_text,
+                "option_a": question.option_a,
+                "option_b": question.option_b,
+                "option_c": question.option_c,
+                "option_d": question.option_d,
+                "selected_option": answer.selected_option if answer is not None else "-",
+                "correct_option": question.correct_option,
+                "is_correct": bool(answer.is_correct) if answer is not None else False,
+                "explanation": question.explanation,
+            }
+        )
+
+    return {
+        "attempt_id": attempt.id,
+        "quiz_id": attempt.quiz_id,
+        "material_title": attempt.quiz.material.title if attempt.quiz and attempt.quiz.material else "Unknown Material",
+        "difficulty": attempt.quiz.difficulty if attempt.quiz else None,
+        "score": attempt.score,
+        "total_questions": attempt.total_questions,
+        "percentage": _compute_percentage(attempt.score, attempt.total_questions),
+        "created_at": attempt.submitted_at or attempt.created_at,
+        "questions": questions,
+    }
+
+
 def get_progress_summary(*, db: Session, current_user: User | None = None) -> dict:
     attempts = get_quiz_history(db=db, current_user=current_user, limit=10)
 
