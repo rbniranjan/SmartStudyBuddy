@@ -1,5 +1,5 @@
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8011";
 
 const TOKEN_STORAGE_KEY = "smart-study-buddy-token";
 const USER_STORAGE_KEY = "smart-study-buddy-user";
@@ -15,10 +15,16 @@ async function apiRequest(path, options = {}) {
     ...getAuthHeaders(),
   };
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  let response;
+
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new Error(`Failed to reach backend at ${API_BASE_URL}. Check that the API server is running.`);
+  }
 
   return parseResponse(response);
 }
@@ -88,6 +94,84 @@ export async function deleteMaterial(id) {
 export async function searchMaterial(id, query) {
   const params = new URLSearchParams({ q: query });
   return apiRequest(`/materials/${id}/search?${params.toString()}`);
+}
+
+export async function askQuestion(materialId, question) {
+  return apiRequest("/ask", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      material_id: materialId,
+      question,
+    }),
+  });
+}
+
+export async function getAskHistory() {
+  return apiRequest("/ask/history");
+}
+
+export async function generateQuiz(materialId, difficulty, totalQuestions) {
+  return apiRequest("/quiz/generate", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      material_id: materialId,
+      difficulty,
+      total_questions: totalQuestions,
+    }),
+  });
+}
+
+export async function getQuiz(quizId) {
+  return apiRequest(`/quiz/${quizId}`);
+}
+
+export async function submitQuiz(quizId, answers) {
+  return apiRequest("/quiz/submit", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      quiz_id: quizId,
+      answers,
+    }),
+  });
+}
+
+export async function getQuizHistory() {
+  return apiRequest("/quiz/history");
+}
+
+export async function getProgress() {
+  return apiRequest("/progress");
+}
+
+export async function generateStudyPlan(materialId, goal, availableTime) {
+  return apiRequest("/study-plan/generate", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      material_id: materialId,
+      goal,
+      available_time: availableTime,
+    }),
+  });
+}
+
+export async function getLatestStudyPlan() {
+  return apiRequest("/study-plan/latest");
+}
+
+export function isNotFoundError(error) {
+  return String(error?.message || "").toLowerCase().includes("not found");
 }
 
 export function storeAuthSession(session) {

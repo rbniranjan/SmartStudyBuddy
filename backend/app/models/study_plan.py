@@ -12,6 +12,8 @@ class StudyPlan(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     material_id: Mapped[int | None] = mapped_column(ForeignKey("study_materials.id"), nullable=True)
+    goal: Mapped[str | None] = mapped_column(Text, nullable=True)
+    available_time: Mapped[str | None] = mapped_column(String(255), nullable=True)
     plan_title: Mapped[str] = mapped_column(String(255), nullable=False)
     plan_content: Mapped[str] = mapped_column(Text, nullable=False)
     generated_by_model: Mapped[str | None] = mapped_column(String(255), nullable=True)

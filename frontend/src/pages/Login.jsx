@@ -30,7 +30,7 @@ export default function Login({ onLogin }) {
   return (
     <section className="login-shell">
       <article className="card login-card">
-        <p className="card-label">Phase 4.5</p>
+        <p className="card-label">Demo Login</p>
         <h1>Sign in to Smart Study Buddy</h1>
         <p className="page-description">
           This is a simple assignment-level login. Demo user credentials come from the local backend
@@ -68,6 +68,9 @@ export default function Login({ onLogin }) {
         </form>
 
         {error ? <p className="feedback error-text">{error}</p> : null}
+        <p className="login-helper-text">
+          If login fails, confirm the backend is running on `http://127.0.0.1:8011`.
+        </p>
       </article>
     </section>
   );

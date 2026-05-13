@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import {
   deleteMaterial,
@@ -145,7 +146,7 @@ export default function MyMaterials() {
         <h1>Study material hub</h1>
         <p className="page-description">
           Upload PDF or TXT notes, review processing status, inspect chunk previews, and validate
-          vector search before the later AI answer flow is added.
+          vector search before moving into the AI and quiz flows.
         </p>
       </div>
 
@@ -249,18 +250,21 @@ export default function MyMaterials() {
               </div>
 
               <div className="action-row">
-                <button className="button button-secondary" disabled type="button">
-                  Ask (Phase 5)
-                </button>
-                <button className="button button-secondary" disabled type="button">
-                  Generate Quiz (Phase 6)
-                </button>
+                <Link className="button button-secondary" to="/ask">
+                  Open Ask & Explain
+                </Link>
+                <Link className="button button-secondary" to="/quiz">
+                  Open Generate Quiz
+                </Link>
               </div>
             </div>
           ) : null}
 
           {!isFetchingDetail && !selectedMaterial ? (
-            <p>Material summary, chunk count, vector search, and quick preview cards will appear here.</p>
+            <div className="empty-state">
+              <h4>No material selected</h4>
+              <p>Open any uploaded material to view its summary, preview chunks, and search results.</p>
+            </div>
           ) : null}
         </article>
       </section>
@@ -279,7 +283,10 @@ export default function MyMaterials() {
         {isLoading ? <p>Loading materials...</p> : null}
 
         {!isLoading && materials.length === 0 ? (
-          <p>No materials uploaded yet. Add a PDF or TXT file to start building your study library.</p>
+          <div className="empty-state">
+            <h4>No materials uploaded yet</h4>
+            <p>Add a PDF or TXT file to start building your study library for the demo.</p>
+          </div>
         ) : null}
 
         {!isLoading && materials.length > 0 ? (
@@ -299,14 +306,14 @@ export default function MyMaterials() {
                     onClick={() => handleView(material.id)}
                     type="button"
                   >
-                    View
+                    View Details
                   </button>
-                  <button className="button button-secondary" disabled type="button">
-                    Ask
-                  </button>
-                  <button className="button button-secondary" disabled type="button">
+                  <Link className="button button-secondary" to="/ask">
+                    Ask & Explain
+                  </Link>
+                  <Link className="button button-secondary" to="/quiz">
                     Generate Quiz
-                  </button>
+                  </Link>
                   <button
                     className="button button-danger"
                     onClick={() => handleDelete(material.id)}

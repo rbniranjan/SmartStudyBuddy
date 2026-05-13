@@ -1,63 +1,83 @@
 # Smart Study Buddy
 
-## Project Overview
-Smart Study Buddy is an assignment-level Generative AI study assistant prototype. The project focuses on a clean local demo workflow instead of production complexity.
+Smart Study Buddy is an assignment-level Generative AI learning assistant built for local demo and presentation use. It helps a student upload study material, ask grounded questions, generate quizzes, track quiz history, review basic progress, and generate a simple study plan.
 
-Current implemented foundation:
-- React + Vite frontend dashboard shell
-- FastAPI backend
+This is a polished prototype, not a production system.
+
+## Final Features
+- Demo login with a seeded user from backend environment variables
+- PDF and TXT study material upload
+- Text extraction and chunk storage
 - MySQL persistence with SQLAlchemy
-- PDF/TXT upload, extraction, and chunk storage
-- Embeddings + ChromaDB vector indexing and chunk search
-- Basic assignment-level login with demo user seeding
+- ChromaDB vector storage for uploaded chunks
+- Ask & Explain using retrieved material context and Hugging Face Router API
+- Quiz generation from uploaded material
+- Quiz submission, saved attempts, and quiz history
+- Basic progress summary
+- AI-assisted study plan generation
 
-## Assignment Context
-This project is intentionally built as a polished prototype for presentation and viva/demo use.
+## Assignment Scope Note
+The project is intentionally kept simple and presentation-friendly.
 
-Out of scope for the current stages:
-- Authentication and user management
+Not included:
+- Signup, roles, and enterprise auth flows
+- LMS integration
 - Production security architecture
-- Hugging Face answer generation
-- Quiz generation logic
-- Study plan generation logic
+- Advanced analytics
+- Production deployment hardening
+
+## Tech Stack
+- Frontend: React + Vite
+- Backend: FastAPI
+- Database: MySQL
+- ORM: SQLAlchemy
+- Vector DB: ChromaDB
+- Embeddings: Sentence Transformers (`all-MiniLM-L6-v2`)
+- AI Model Access: Hugging Face Router API
 
 ## Project Status
 Completed phases:
-- Phase 1: skeleton + UI shell
-- Phase 2: MySQL + SQLAlchemy
-- Phase 3: PDF/TXT upload + extraction + chunks
-- Phase 4: embeddings + ChromaDB vector search
+- Phase 1: project skeleton and UI shell
+- Phase 2: MySQL and SQLAlchemy foundation
+- Phase 3: PDF/TXT upload, extraction, and chunk persistence
+- Phase 4: embeddings and ChromaDB vector search
+- Phase 4.5: assignment-level login
+- Phase 5: Ask & Explain with RAG and Hugging Face
+- Phase 6: quiz generation
+- Phase 7: quiz submission, history, and progress
+- Phase 8: study plan generation
+- Phase 9: final UI polish and demo readiness
 
-Pending phases:
-- Phase 5: Ask & Explain using RAG + Hugging Face API
-- Phase 6: Quiz generation
-- Phase 7: Quiz history/progress
-- Phase 8: Study plan
-- Phase 9: demo polish
+## Folder Overview
+```text
+smart-study-buddy/
+  backend/
+  frontend/
+  scripts/
+  README.md
+```
 
 ## Local Setup
 
-### 1. Create MySQL database
+### 1. Create the MySQL database
 ```sql
 CREATE DATABASE smart_study_buddy CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-For local assignment development, dropping and recreating the database is acceptable if the schema changes between phases.
+For local assignment work, dropping and recreating the database is acceptable if the schema changes during development.
 
-### 2. Backend environment
+### 2. Backend setup
 ```bash
 cd backend
-python3 -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
+pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Set `DATABASE_URL` in `backend/.env`, for example:
-```env
-DATABASE_URL=mysql+pymysql://username:password@localhost:3306/smart_study_buddy
-```
+Update `backend/.env` with your local values.
 
-Current backend environment variables:
+Important environment variables:
 ```env
 APP_NAME=Smart Study Buddy API
 APP_ENV=local
@@ -70,34 +90,25 @@ ACCESS_TOKEN_EXPIRE_MINUTES=1440
 DEMO_USER_NAME=Demo Student
 DEMO_USER_EMAIL=student@example.com
 DEMO_USER_PASSWORD=change-me
+HUGGINGFACE_API_KEY=your-api-key-here
+HUGGINGFACE_API_BASE_URL=https://router.huggingface.co/v1
+HUGGINGFACE_MODEL_ID=meta-llama/Llama-3.1-8B-Instruct:novita
 ```
 
-Install dependencies:
-```bash
-pip install -r requirements.txt
-```
-
-Initialize database tables:
+Initialize tables:
 ```bash
 python -m app.init_db
 ```
 
-Create or update the demo login user:
+Create or refresh the demo user:
 ```bash
 python -m app.create_demo_user
 ```
 
-Run backend:
+Run the backend manually:
 ```bash
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8011
 ```
-
-Notes:
-- `python -m app.init_db` is the supported table initialization command.
-- `python -m app.create_demo_user` seeds the assignment demo login user from local `.env`.
-- `CHROMA_DB_DIR` stores local vector data.
-- The embedding model may download on first vector indexing/search run.
-- Phase 4 dependencies currently verify best on Python 3.11. Python 3.13 may fail on `torch`/`sentence-transformers` installation.
 
 ### 3. Frontend setup
 ```bash
@@ -106,22 +117,52 @@ npm install
 npm run dev
 ```
 
-Frontend dev server:
-- `npm run dev`
+Frontend URL:
+- `http://localhost:5173`
 
-## Test Flow
-1. Start MySQL and create the database.
-2. Start the backend.
-3. Start the frontend.
-4. Open the My Materials screen.
-5. Upload a PDF or TXT file.
-6. View the saved material details.
-7. Search inside the material to validate vector retrieval.
+### 4. Run locally with scripts
+```bash
+chmod +x scripts/run_local.sh scripts/check_local.sh
+./scripts/check_local.sh
+./scripts/run_local.sh
+```
 
-## Security Note
-- API keys and secrets must not be committed.
-- Keep `backend/.env` and `frontend/.env` local only.
-- Demo login credentials come from local backend `.env` and must not be committed.
+Script URLs:
+- Backend: `http://127.0.0.1:8011`
+- Health: `http://127.0.0.1:8011/health`
+- Frontend: `http://localhost:5173`
 
-## Planning Docs
-Project planning markdown files currently remain in the parent assignment workspace rather than inside this repo. They were not moved in this step.
+The run script can fall back to the bundled Codex Node runtime if the system `node` binary is unavailable or broken.
+
+## Demo Content
+A small sample TXT file is included for demo use:
+- `backend/data/samples/cellular_respiration_sample.txt`
+
+You can upload that file if you want a quick end-to-end demo without preparing your own notes.
+
+## Demo Flow
+1. Start MySQL.
+2. Run `python -m app.init_db`.
+3. Run `python -m app.create_demo_user`.
+4. Start backend and frontend.
+5. Open `http://localhost:5173/login`.
+6. Log in using the demo credentials from local `backend/.env`.
+7. Upload `backend/data/samples/cellular_respiration_sample.txt` or your own TXT/PDF file.
+8. Open `My Materials` and confirm processing completed.
+9. Open `Ask & Explain`, select the material, and ask a simple question.
+10. Open `Generate Quiz`, create a quiz, answer it, and submit it.
+11. Open `My Quiz History` and `My Progress` to show saved results.
+12. Open `Study Plan`, enter a goal and available time, then generate a plan.
+
+## Troubleshooting
+- If login shows `Failed to fetch`, confirm the backend is running on `http://127.0.0.1:8011`.
+- If embeddings fail on first use, verify the backend venv is Python 3.11 and rerun `pip install -r requirements.txt`.
+- If vector search returns no results, upload the material again and confirm it is marked `processed`.
+- If MySQL tables look out of sync during local development, recreate the database and rerun `python -m app.init_db`.
+- If the Hugging Face API is unavailable, the app keeps working with safe fallback responses for Ask, Quiz, or Study Plan where implemented.
+
+## Notes
+- Keep API keys and secrets in backend `.env` only.
+- Do not commit `.env`, `.venv`, `node_modules`, Chroma data, or uploaded files.
+- The Hugging Face API key is never exposed to the frontend.
+- This project is an assignment-level prototype meant for demo and presentation, not production deployment.

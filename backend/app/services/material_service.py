@@ -87,7 +87,7 @@ def upload_material(db: Session, file: UploadFile, title: str | None = None) -> 
             )
             vector_record_map = {int(record["chunk_id"]): record for record in vector_records}
 
-            for chunk_row, _chunk_text in chunk_rows:
+            for chunk_row, _chunk_content in chunk_rows:
                 vector_record = vector_record_map.get(chunk_row.id)
                 if vector_record:
                     chunk_row.chroma_collection = vector_record["collection_name"]

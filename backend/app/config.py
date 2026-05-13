@@ -27,6 +27,15 @@ class Settings:
     demo_user_name: str = os.getenv("DEMO_USER_NAME", "Demo Student")
     demo_user_email: str = os.getenv("DEMO_USER_EMAIL", "student@example.com")
     demo_user_password: str = os.getenv("DEMO_USER_PASSWORD", "change-me")
+    huggingface_api_key: str = os.getenv("HUGGINGFACE_API_KEY", "")
+    huggingface_api_base_url: str = os.getenv(
+        "HUGGINGFACE_API_BASE_URL",
+        "https://router.huggingface.co/v1",
+    )
+    huggingface_model_id: str = os.getenv(
+        "HUGGINGFACE_MODEL_ID",
+        "meta-llama/Llama-3.1-8B-Instruct:novita",
+    )
 
     def __post_init__(self) -> None:
         chroma_path = Path(self.chroma_db_dir)

@@ -213,9 +213,15 @@ a.button {
 .card p,
 .sidebar-panel p,
 .topbar-note,
-.sidebar-brand p {
+.sidebar-brand p,
+.login-helper-text {
   color: var(--color-text-muted);
   line-height: 1.65;
+}
+
+.login-helper-text {
+  margin: 1rem 0 0;
+  font-size: 0.92rem;
 }
 
 .card {
@@ -229,6 +235,25 @@ a.button {
 .status-card h3,
 .hero-card h2 {
   margin-bottom: 0.65rem;
+}
+
+.spotlight-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.spotlight-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.spotlight-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .hero-card {
@@ -361,6 +386,11 @@ a.button {
   color: var(--color-text);
 }
 
+.text-area {
+  resize: vertical;
+  min-height: 150px;
+}
+
 .text-input:focus,
 .file-input:focus {
   outline: 2px solid rgba(124, 58, 237, 0.16);
@@ -369,6 +399,24 @@ a.button {
 
 .feedback {
   margin: 0;
+}
+
+.empty-state {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  border: 1px dashed rgba(124, 58, 237, 0.22);
+  background: rgba(248, 247, 255, 0.78);
+}
+
+.empty-state h4,
+.empty-state p {
+  margin: 0;
+}
+
+.compact-empty-state {
+  padding: 0.9rem 1rem;
 }
 
 .login-shell {
@@ -432,6 +480,31 @@ a.button {
   flex-wrap: wrap;
 }
 
+.quiz-option-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.quiz-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(124, 58, 237, 0.12);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.quiz-option input {
+  margin-top: 0.2rem;
+}
+
+.plan-line {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
 .mini-card {
   background: rgba(248, 247, 255, 0.95);
   border: 1px solid rgba(124, 58, 237, 0.1);
@@ -456,7 +529,8 @@ a.button {
   .stats-grid,
   .feature-grid,
   .content-grid.two-column,
-  .search-form {
+  .search-form,
+  .spotlight-grid {
     grid-template-columns: 1fr;
   }
 }

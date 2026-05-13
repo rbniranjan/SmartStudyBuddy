@@ -29,6 +29,8 @@ SCHEMA_PATCHES = {
     },
     "study_plans": {
         "user_id": "INTEGER NULL",
+        "goal": "TEXT NULL",
+        "available_time": "VARCHAR(255) NULL",
     },
     "material_chunks": {
         "chroma_collection": "VARCHAR(255) NULL",
